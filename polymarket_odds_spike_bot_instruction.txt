@@ -1,0 +1,80 @@
+# Инструкция по запуску Polymarket Odds Spike Bot
+
+## 1. Установка Python
+Убедитесь, что у вас установлен Python версии 3.9 или выше.
+Проверить можно командой:
+```bash
+python --version
+```
+
+## 2. Распаковка проекта
+- Скачайте архив `polymarket_odds_spike_bot.zip`.
+- Распакуйте его в удобную папку, например `C:\bots\polymarket_odds_spike_bot`.
+
+## 3. Установка зависимостей
+Перейдите в папку проекта и установите зависимости:
+```bash
+pip install -r requirements.txt
+```
+
+## 4. Настройка окружения (.env)
+- Скопируйте файл `.env.example` и переименуйте его в `.env`.
+- Откройте `.env` в текстовом редакторе и заполните поля:
+  ```ini
+  TELEGRAM_BOT_TOKEN=1234567890:YOUR_TOKEN_HERE
+  TELEGRAM_CHAT_ID=-1001234567890
+  POLL_INTERVAL_SEC=15
+  THRESHOLD_PCT=5.0
+  WINDOW_MIN=5
+  ONLY_ACTIVE_MARKETS=true
+  MINIMUM_TRADEABLE_SPREAD_BPS=200
+  MAX_MARKETS=0
+  ```
+- `TELEGRAM_BOT_TOKEN` — токен вашего Telegram-бота (создаётся через @BotFather).
+- `TELEGRAM_CHAT_ID` — ID чата, куда будут приходить уведомления (можно использовать @username канала).
+- Остальные параметры регулируют чувствительность и частоту проверки.
+
+## 5. Запуск бота
+В консоли из папки проекта выполните:
+```bash
+python bot.py
+```
+
+После старта в Telegram появится сообщение:
+> 🤖 Polymarket Monitor запущен. Порог: ≥ 5.00 п.п. за 5 мин. Интервал: 15s
+
+## 6. Пример оповещения
+> ⚡️ РЕЗКИЙ СДВИГ КОТИРОВОК (⬆️ +6.20 п.п.)  
+> **Will BTC close above $100k in 2025?**  
+> Исход: **Yes**  
+> От 41.20% до 47.40% за ~5 мин  
+> Спред: 85 б.п.  
+> [Открыть на Polymarket](https://polymarket.com/market/<slug>)
+
+## 7. Автозапуск на Linux (по желанию)
+Если хотите, чтобы бот автоматически запускался при перезагрузке:
+```ini
+[Unit]
+Description=Polymarket Odds Spike Bot
+After=network.target
+
+[Service]
+WorkingDirectory=/opt/polymarket_odds_spike_bot
+ExecStart=/usr/bin/python /opt/polymarket_odds_spike_bot/bot.py
+Restart=always
+RestartSec=5
+Environment=PYTHONUNBUFFERED=1
+
+[Install]
+WantedBy=multi-user.target
+```
+
+## 8. Решение проблем
+- **Нет сообщений в Telegram:** проверьте токен и chat_id в `.env`.
+- **Ошибка "429 Too Many Requests":** уменьшите частоту опроса (`POLL_INTERVAL_SEC`).
+- **Пустые результаты:** убедитесь, что рынки активны и доступны на Polymarket.
+
+## 9. Дополнительно
+- Для повышения точности можно уменьшить окно (`WINDOW_MIN`) и порог (`THRESHOLD_PCT`).
+- Для фильтрации низколиквидных рынков используйте `MINIMUM_TRADEABLE_SPREAD_BPS` (200–300 б.п.).
+- Для получения мгновенных сигналов можно реализовать WebSocket-версию.
